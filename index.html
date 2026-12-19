@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AAA Logistic Services, LLC — Talent Portal</title>
+  <!-- Suppress Tailwind Play CDN production warning in single-file preview -->
+  <script>
+    (function () {
+      const originalWarn = console.warn;
+      console.warn = function (...args) {
+        if (typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com should not be used in production')) {
+          return;
+        }
+        originalWarn.apply(console, args);
+      };
+    })();
+  </script>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom subtle scrollbar for stepper on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth transition for step panels */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-fade {
+      animation: fadeIn 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="w-full max-w-5xl lg:max-w-none lg:w-3/4 mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Brand Mark matching AAA.png (#F2D800 yellow background, bold #111111 semi-truck icon) -->
+        <div class="w-10 h-10 rounded-xl bg-[#F2D800] text-[#111111] flex items-center justify-center shadow-sm border border-[#111111]/10 flex-shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M1 7.5A1.5 1.5 0 0 1 2.5 6h11A1.5 1.5 0 0 1 15 7.5V15h1.5V9.5a1 1 0 0 1 1-1h2.46a1.5 1.5 0 0 1 1.3.75l1.6 2.8a1.5 1.5 0 0 1 .14.64V16a1.5 1.5 0 0 1-1.5 1.5H20a2.5 2.5 0 0 1-5 0H9a2.5 2.5 0 0 1-5 0H2.5A1.5 1.5 0 0 1 1 16V7.5ZM6.5 19a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Zm11 0a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5ZM18 10v3h3.2l-1.15-2.02A.5.5 0 0 0 19.6 10H18Z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm sm:text-base font-bold text-slate-900">AAA Logistic Services, LLC</div>
+          <div class="text-xs text-slate-500">Talent Portal &bull; Arleta, CA</div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="resetBtn"
+        class="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+      >
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-5xl lg:max-w-none lg:w-3/4 mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Progress Section -->
+    <div id="progressSection" class="mb-6">
+      <div class="flex items-center justify-between text-xs font-semibold tracking-wider uppercase mb-2">
+        <span id="stepLabel" class="text-[#111111]">STEP 1 OF 7</span>
+        <span id="percentLabel" class="text-slate-500 normal-case font-medium">14% Complete</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mb-4">
+        <div id="progressBar" class="h-full bg-[#F2D800] rounded-full transition-all duration-300" style="width: 14%;"></div>
+      </div>
+
+      <!-- Stepper Pills -->
+      <nav aria-label="Application Steps" class="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar pb-1" id="stepperNav">
+        <!-- Rendered dynamically by JS -->
+      </nav>
+    </div>
+
+    <!-- Main Form Card -->
+    <div id="formCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <form id="applicationForm" novalidate>
+        <!-- Active Step Content Area -->
+        <div id="stepContent" class="p-5 sm:p-8 step-fade">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <!-- Bottom Navigation Bar -->
+        <div id="cardFooter" class="px-5 sm:px-8 py-4 bg-slate-50/70 border-t border-slate-200 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            id="prevBtn"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <span>Previous</span>
+          </button>
+
+          <button
+            type="button"
+            id="nextBtn"
+            class="ml-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#F2D800] text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            <span id="nextBtnText">Next Step</span>
+            <svg id="nextBtnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Submission Confirmation View (Hidden initially) -->
+    <div id="successView" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm p-8 sm:p-12 text-center step-fade">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-5">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <div class="inline-flex items-center px-3 py-1 rounded-full bg-[#F2D800]/25 text-[#111111] text-xs font-semibold mb-3">
+        Application Submitted
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Thank you for applying to AAA Logistic Services!</h2>
+      <p class="text-slate-600 max-w-lg mx-auto mb-6 text-sm sm:text-base">
+        We have received your application and will review your profile shortly. Keep your reference ID for future correspondence.
+      </p>
+      <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-mono text-sm mb-8">
+        <span class="text-slate-500 font-sans text-xs font-semibold uppercase">Ref ID:</span>
+        <span id="refIdText" class="font-bold">AAA-LOG-2026-8492</span>
+      </div>
+      <div>
+        <button
+          type="button"
+          id="startNewBtn"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#F2D800] text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          Start New Application
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Custom Non-Blocking Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+    <span id="toastIcon" class="text-amber-400">!</span>
+    <span id="toastMessage">Please complete required fields.</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-6 text-center text-xs text-slate-400">
+    &copy; 2026 AAA Logistic Services, LLC &bull; Equal Opportunity Employer &bull; Arleta, California
+  </footer>
+
+  <script>
+    // --- Application State ---
+    const STEPS = [
+      { id: 1, label: 'Contact', pct: 14 },
+      { id: 2, label: 'Position', pct: 29 },
+      { id: 3, label: 'Documents', pct: 43 },
+      { id: 4, label: 'Readiness', pct: 57 },
+      { id: 5, label: 'Role Quiz', pct: 71 },
+      { id: 6, label: 'Referral', pct: 86 },
+      { id: 7, label: 'Review', pct: 100 },
+    ];
+
+    const defaultState = () => ({
+      currentStep: 1,
+      visitedSteps: [1],
+      // Step 1
+      fullName: '',
+      email: '',
+      countryCode: '+1 (US/CA)',
+      phone: '',
+      location: '',
+      timeZone: 'Asia/Dhaka (Local Detected)',
+      domain: '',
+      // Step 2
+      position: '',
+      employmentTypes: [],
+      startDate: '',
+      salaryCurrency: 'USD ($)',
+      salaryAmount: '',
+      workAuth: '',
+      // Step 3
+      coverLetterMode: 'write', // 'write' | 'upload'
+      coverLetterText: '',
+      coverLetterFileName: '',
+      totalExperience: '',
+      remoteExperience: '',
+      // Step 4
+      readinessWhy: '',
+      readinessSetup: '',
+      readinessCollab: '',
+      overlapHours: '',
+      internetSpeed: '',
+      backupPower: '',
+      collabTools: [],
+      // Step 5
+      activeQuizTab: 'logistics', // 'logistics' | 'network' | 'hr' | 'ai'
+      logEndorsements: [],
+      logExperience: '',
+      logEquipment: '',
+      logScenario: '',
+      netPlatforms: [],
+      netLevel: '',
+      netOnCall: '',
+      netScenario: '',
+      hrDomains: [],
+      hrLevel: '',
+      hrScenario: '',
+      aiDomains: [],
+      aiLevel: '',
+      aiScenario: '',
+      // Step 6
+      refName: '',
+      refRole: '',
+      refContact: '',
+      hearAbout: '',
+      additionalNotes: '',
+      // Step 7
+      confirmed: false,
+    });
+
+    let state = defaultState();
+
+    // --- Helper Utilities ---
+    const escapeHtml = (str) =>
+      String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    function showToast(msg, type = 'warning') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+      toastMsg.textContent = msg;
+      toastIcon.textContent = type === 'success' ? '✓' : '!';
+      toastIcon.className = type === 'success' ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold';
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function updateField(key, value) {
+      state[key] = value;
+    }
+
+    function toggleMultiSelect(key, value, btnEl) {
+      const arr = state[key];
+      const idx = arr.indexOf(value);
+      if (idx === -1) {
+        arr.push(value);
+      } else {
+        arr.splice(idx, 1);
+      }
+      renderStep();
+    }
+
+    function setSingleSelect(key, value) {
+      state[key] = state[key] === value ? '' : value;
+      renderStep();
+    }
+
+    function goToStep(stepNum) {
+      if (stepNum < 1 || stepNum > 7) return;
+      state.currentStep = stepNum;
+      if (!state.visitedSteps.includes(stepNum)) {
+        state.visitedSteps.push(stepNum);
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Render Stepper & Progress Bar ---
+    function renderStepper() {
+      const current = STEPS.find((s) => s.id === state.currentStep) || STEPS[0];
+      document.getElementById('stepLabel').textContent = `STEP ${current.id} OF ${STEPS.length}`;
+      document.getElementById('percentLabel').textContent = `${current.pct}% Complete`;
+      document.getElementById('progressBar').style.width = `${current.pct}%`;
+
+      const nav = document.getElementById('stepperNav');
+      nav.innerHTML = STEPS.map((step) => {
+        const isActive = step.id === state.currentStep;
+        const isCompleted = step.id < state.currentStep;
+
+        let pillClass = 'border-slate-200 bg-white text-slate-600 hover:border-slate-300';
+        let badgeClass = 'bg-slate-100 text-slate-500';
+        let badgeContent = step.id;
+
+        if (isActive) {
+          pillClass = 'border-[#111111] bg-white text-[#111111] ring-1 ring-[#111111]/10 shadow-xs';
+          badgeClass = 'bg-[#F2D800] text-[#111111]';
+        } else if (isCompleted) {
+          pillClass = 'border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:border-emerald-300';
+          badgeClass = 'bg-emerald-600 text-white';
+          badgeContent = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="goToStep(${step.id})"
+            class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer flex-shrink-0 ${pillClass}"
+          >
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${badgeClass}">
+              ${badgeContent}
+            </span>
+            <span>${step.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // --- Step 1: Contact ---
+    function renderStep1() {
+      return `
+        <!-- Subtle Company Summary Callout -->
+        <div class="mb-6 p-4 rounded-2xl bg-[#F2D800]/15 border border-[#F2D800]/60 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-[#111111] text-[#F2D800] flex items-center justify-center flex-shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-800 leading-relaxed">
+            <strong class="text-[#111111] font-semibold">About AAA Logistic Services, LLC:</strong>
+            Asset-based, full-service trucking &amp; logistics provider headquartered in Arleta, CA (10+ years in operation), covering the continental US with strong presence in Oregon and Washington. Dry van, refrigerated FTL, LTL/partial, and warehousing.
+          </div>
+        </div>
+
+        <div class="mb-6 pb-5 border-b border-slate-100">
+          <span class="inline-block px-2.5 py-1 rounded-md bg-[#F2D800]/30 text-[#111111] text-xs font-semibold mb-2.5">Part 1 of 7</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Personal &amp; Contact Information</h1>
+          <p class="text-sm text-slate-500 mt-1">Tell us who you are and where you’re based so our team can reach you.</p>
+        </div>
+
+        <div class="space-y-5">
+          <!-- Full Name -->
+          <div>
+            <label class="block text-sm font-medium text-slate-800 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+            <input
+              type="text"
+              value="${escapeHtml(state.fullName)}"
+              oninput="updateField('fullName', this.value)"
+              placeholder="e.g., Jordan Taylor"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-[#F2D800]/40 transition"
+            />
+          </div>
+
+          <!-- Email & Phone -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-800 mb-1.5">Email Address <span class="text-rose-500">*</span></label>
+              <input
+                type="email"
+                value="${escapeHtml(state.email)}"
+                oninput="updateField('email', this.value)"
+                placeholder="jordan@example.com"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-[#F2D800]/40 transition"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-800 mb-1.5">Phone Number (with country code) <span class="text-rose-500">*</span></label>
+              <div class="flex rounded-xl border border-slate-200 overflow-hidden focus-within:border-[#111111] focus-within:ring-2 focus-within:ring-[#F2D800]/40 transition">
+                <select
+                  onchange="updateField('countryCode', this.value)"
+                  class="bg-slate-50 px-3 py-2.5 text-sm text-slate-700 border-r border-slate-200 focus:outline-none"
+                >
+                  ${['+1 (US/CA)', '+44 (UK)', '+880 (BD)', '+91 (IN)'].map(
+                    (c) => `<option value="${c}" ${state.countryCode === c ? 'selected' : ''}>${c}</option>`
+                  ).join('')}
+                </select>
+                <input
+                  type="tel"
+                  value="${escapeHtml(state.phone)}"
+                  oninput="updateField('phone', this.value)"
+                  placeholder="555 234 5678"
+                  class="flex-1 px-3.5 py-2.5 text-sm focus:outline-none min-w-0"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Location & Time Zone -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-800 mb-1.5">Current Location (City, Country) <span class="text-rose-500">*</span></label>
+              <input
+                type="text"
+                value="${escapeHtml(state.location)}"
+                oninput="updateField('location', this.value)"
+                placeholder="e.g., Toronto, Canada"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition"
+              />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-sm font-medium text-slate-800">Primary Time Zone <span class="text-rose-500">*</span></label>
+                <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-semibold">Auto-detected: Asia/Dhaka</span>
+              </div>
+              <select
+                onchange="updateField('timeZone', this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition"
+              >
+                ${[
+                  'Asia/Dhaka (Local Detected)',
+                  'UTC (Coordinated Universal Time)',
+                  'America/New_York (EST/EDT)',
+                  'America/Los_Angeles (PST/PDT)',
+                  'Europe/London (GMT/BST)',
+                  'Asia/Kolkata (IST)',
+                  'Asia/Singapore (SGT)',
+                ].map(
+                  (tz) => `<option value="${tz}" ${state.timeZone === tz ? 'selected' : ''}>${tz}</option>`
+                ).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Domain / Portfolio -->
+          <div>
+            <label class="block text-sm font-medium text-slate-800 mb-1.5">Company Domain / Personal Domain / Portfolio Subdomain <span class="text-rose-500">*</span></label>
+            <input
+              type="url"
+              value="${escapeHtml(state.domain)}"
+              oninput="updateField('domain', this.value)"
+              placeholder="https://yourdomain.com, https://yourcompany.com, or https://portfolio.yourdomain.com"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-[#F2D800]/40 transition"
+            />
+            <p class="text-xs text-slate-500 mt-1.5">Enter your own personal/company domain or a portfolio subdomain (e.g., https://alex.dev, https://acme.io, or https://portfolio.yourdomain.com).</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Step 2: Position & Availability ---
+    function renderStep2() {
+      const positions = [
+        'CDL-A Driver (OTR / Regional / Reefer)',
+        'Owner-Operator / Lease-Purchase',
+        'Dispatcher / Transportation Coordinator',
+        'Warehouse / Forklift Associate',
+        'Maintenance Technician',
+        'Safety & Compliance Coordinator',
+        'Network Engineer (IT)',
+        'HR Operations & Administration',
+        'AI Manager / Strategy',
+        'Other (Specify in notes)',
+      ];
+      const empTypes = [
+        { label: 'Full-Time', sub: '40 hrs / week' },
+        { label: 'Part-Time', sub: '15–25 hrs / week' },
+        { label: 'Contract', sub: 'Project / Fixed term' },
+      ];
+
+      return `
+        <div class="mb-6 pb-5 border-b border-slate-100">
+          <span class="inline-block px-2.5 py-1 rounded-md bg-[#F2D800]/30 text-[#111111] text-xs font-semibold mb-2.5">Part 2 of 7</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Position &amp; Availability</h1>
+          <p class="text-sm text-slate-500 mt-1">Select the role you are targeting and let us know your schedule and compensation expectations.</p>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label class="block text-sm font-medium text-slate-800 mb-1.5">Position Applying For <span class="text-rose-500">*</span></label>
+            <select
+              onchange="updateField('position', this.value)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-[#F2D800]/40 transition"
+            >
+              <option value="">— Select a Role &amp; Level at AAA —</option>
+              ${positions.map((p) => `<option value="${escapeHtml(p)}" ${state.position === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-800 mb-2">Employment Type Preferred <span class="text-rose-500">*</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${empTypes.map((et) => {
+                const active = state.employmentTypes.includes(et.label);
+                return `
+                  <button
+                    type="button"
+                    onclick="toggleMultiSelect('employmentTypes', '${et.label}')"
+                    class="flex items-center justify-between p-3.5 rounded-xl border text-left transition cursor-pointer ${
+                      active ? 'border-[#111111] bg-[#F2D800]/20 ring-1 ring-[#111111]/20' : 'border-slate-200 bg-white hover:border-slate-300'
+                    }"
+                  >
+                    <div>
+                      <div class="text-sm font-semibold text-slate-900">${et.label}</div>
+                      <div class="text-xs text-slate-500">${et.sub}</div>
+                    </div>
+                    <span class="w-4 h-4 rounded border flex items-center justify-center ${active ? 'bg-[#111111] border-[#111111] text-[#F2D800]' : 'border-slate-300'}">
+                      ${active ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-800 mb-1.5">Earliest Available Start Date <span class="text-rose-500">*</span></label>
+              <input
+                type="date"
+                value="${escapeHtml(state.startDate)}"
+                oninput="updateField('startDate', this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#111111] focus:ring-2 focus:ring-[#F2D800]/40 transition"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-800 mb-1.5">Expected Monthly Salary / Rate <span class="text-rose-500">*</span></label>
+              <div class="flex rounded-xl border border-slate-200 overflow-hidden focus-within:border-[#111111] focus-within:ring-2 focus-within:ring-[#F2D800]/40 transition">
+                <select
+                  onchange="updateField('salaryCurrency', this.value)"
+                  class="bg-slate-50 px-3 py-2.5 text-sm text-slate-700 border-r border-slate-200 focus:outline-none"
+                >
+                  ${['USD ($)', 'EUR (€)', 'GBP (£)', 'BDT (৳)', 'Other'].map(
+                    (c) => `<option value="${c}" ${state.salaryCurrency === c ? 'selected' : ''}>${c}</option>`
+                  ).join('')}
+                </select>
+                <input
+                  type="text"
+                  value="${escapeHtml(state.salaryAmount)}"
+                  oninput="updateField('salaryAmount', this.value)"
+                  placeholder="e.g., 5,000 / month"
+                  class="flex-1 px-3.5 py-2.5 text-sm focus:outline-none min-w-0"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-800 mb-2">Are you legally authorized to work remotely from your current country of residence? <span class="text-rose-500">*</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-md">
+              ${['Yes, I am authorized', 'No / Need Sponsorship'].map((opt) => {
+                const active = state.workAuth === opt;
+                return `
+                  <button
+                    type="button"
+                    onclick="setSingleSelect('workAuth', '${opt}')"
+                    class="px-4 py-2.5 rounded-xl border text-sm font-medium transition cursor-pointer ${
+                      active ? 'border-[#111111] bg-[#F2D800]/25 text-[#111111]' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                    }"
+                  >${opt}</button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Step 3: Documents ---
+    function renderStep3() {
+      return `
+        <div class="mb-6 pb-5 border-b border-slate-100">
+          <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2.5">Part 3 of 7</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Experience &amp; Attachments</h1>
+          <p class="text-sm text-slate-500 mt-1">Share your cover letter and background in remote and domain-specific work.</p>
+        </div>
+
+        <div class="space-y-5">
+          <!-- Cover Letter Card (Required Written Note) -->
+          <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/50">
+            <div class="mb-3">
+              <div class="text-sm font-semibold text-slate-800">Cover Letter <span class="text-rose-500">*</span></div>
+              <div class="text-xs text-slate-500">Add a personal note introducing yourself and highlighting your background</div>
+            </div>
+            <textarea
+              rows="3"
+              required
+              oninput="updateField('coverLetterText', this.value)"
+              placeholder="Briefly introduce yourself and highlight anything not on your resume..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15"
+            >${escapeHtml(state.coverLetterText)}</textarea>
+          </div>
+
+          <!-- Experience Dropdowns -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-800 mb-1.5">Total Years of Relevant Experience <span class="text-rose-500">*</span></label>
+              <select
+                onchange="updateField('totalExperience', this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15"
+              >
+                <option value="">— Select experience level —</option>
+                ${['0–1 years', '2–3 years', '4–6 years', '7–10 years', '10+ years'].map(
+                  (o) => `<option value="${o}" ${state.totalExperience === o ? 'selected' : ''}>${o}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-800 mb-1.5">Previous Remote Work Experience <span class="text-rose-500">*</span></label>
+              <select
+                onchange="updateField('remoteExperience', this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15"
+              >
+                <option value="">— Select remote background —</option>
+                ${['None', 'Under 1 year', '1–3 years', '3–5 years', '5+ years'].map(
+                  (o) => `<option value="${o}" ${state.remoteExperience === o ? 'selected' : ''}>${o}</option>`
+                ).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Helper for textarea with counter ---
+    function updateCounter(id, val, max) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = `${val.length} / ${max}`;
+    }
+
+    // --- Step 4: Readiness ---
+    function renderStep4() {
+      const pillGroup = (label, key, options, required = true) => `
+        <div>
+          <label class="block text-sm font-medium text-slate-800 mb-2">${label} ${required ? '<span class="text-rose-500">*</span>' : '<span class="text-slate-400 font-normal">(Select all that apply)</span>'}</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${options.map((opt) => {
+              const active = state[key] === opt;
+              return `
+                <button
+                  type="button"
+                  onclick="setSingleSelect('${key}', '${escapeHtml(opt)}')"
+                  class="px-3.5 py-2.5 rounded-xl border text-sm font-medium text-center transition cursor-pointer ${
+                    active ? 'border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600/20' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                  }"
+                >${opt}</button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="mb-6 pb-5 border-b border-slate-100">
+          <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2.5">Part 4 of 7</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Remote Readiness &amp; Home Office</h1>
+          <p class="text-sm text-slate-500 mt-1">Help us understand how you thrive in a distributed, remote-first environment at AAA.</p>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-sm font-medium text-slate-800">1. Why do you want to work at AAA, and what makes you a strong fit for this role? <span class="text-rose-500">*</span></label>
+              <span id="c_why" class="text-xs text-slate-400">${state.readinessWhy.length} / 600</span>
+            </div>
+            <textarea maxlength="600" rows="3" oninput="updateField('readinessWhy', this.value); updateCounter('c_why', this.value, 600)" placeholder="Share what excites you about AAA and the key strengths you bring..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15">${escapeHtml(state.readinessWhy)}</textarea>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-sm font-medium text-slate-800">2. Describe your current home office setup (workspace, high-speed internet, backup power/internet). <span class="text-rose-500">*</span></label>
+              <span id="c_setup" class="text-xs text-slate-400">${state.readinessSetup.length} / 500</span>
+            </div>
+            <textarea maxlength="500" rows="3" oninput="updateField('readinessSetup', this.value); updateCounter('c_setup', this.value, 500)" placeholder="e.g., Dedicated quiet room, 200 Mbps fiber internet, mobile hotspot + UPS battery backup..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15">${escapeHtml(state.readinessSetup)}</textarea>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-sm font-medium text-slate-800">3. Share an example of how you stayed productive and collaborated effectively across time zones. <span class="text-rose-500">*</span></label>
+              <span id="c_collab" class="text-xs text-slate-400">${state.readinessCollab.length} / 600</span>
+            </div>
+            <textarea maxlength="600" rows="3" oninput="updateField('readinessCollab', this.value); updateCounter('c_collab', this.value, 600)" placeholder="Describe how you document updates, manage deadlines independently, or hand off tasks asynchronously..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15">${escapeHtml(state.readinessCollab)}</textarea>
+          </div>
+
+          ${pillGroup('4. Are you comfortable overlapping with our core team hours if required?', 'overlapHours', ['Yes, flexible', 'Depends on schedule', 'No (Async only)'])}
+          ${pillGroup('5. What is your primary home internet connection type & speed?', 'internetSpeed', ['Fiber / Broadband (50+ Mbps)', 'Broadband (15–50 Mbps)', '4G / 5G Mobile Router'])}
+          ${pillGroup('6. Do you have backup power (UPS/IPS/Generator) and secondary internet during outages?', 'backupPower', ['Yes, Both Power & Internet', 'Partial (Hotspot or UPS only)', 'No Backup Currently'])}
+
+          <div>
+            <label class="block text-sm font-medium text-slate-800 mb-2">7. Which remote collaboration tools are you experienced with? <span class="text-slate-400 font-normal">(Select all that apply)</span></label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${['Slack / Teams', 'Zoom / Meet', 'Notion / Docs', 'Jira / Trello'].map((tool) => {
+                const active = state.collabTools.includes(tool);
+                return `
+                  <button
+                    type="button"
+                    onclick="toggleMultiSelect('collabTools', '${tool}')"
+                    class="px-3 py-2.5 rounded-xl border text-sm font-medium transition cursor-pointer ${
+                      active ? 'border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600/20' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                    }"
+                  >${tool}</button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Step 5: Role Quiz ---
+    function renderStep5() {
+      const renderChips = (arrKey, options, isMulti = true) =>
+        options.map((opt) => {
+          const active = isMulti ? state[arrKey].includes(opt) : state[arrKey] === opt;
+          const handler = isMulti
+            ? `toggleMultiSelect('${arrKey}', '${escapeHtml(opt)}')`
+            : `setSingleSelect('${arrKey}', '${escapeHtml(opt)}')`;
+          return `
+            <button
+              type="button"
+              onclick="${handler}"
+              class="px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium text-center transition cursor-pointer ${
+                active ? 'border-[#111111] bg-[#F2D800]/30 text-[#111111] ring-1 ring-[#111111]/20' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+              }"
+            >${opt}</button>
+          `;
+        }).join('');
+
+      const tabs = [
+        { id: 'logistics', label: 'Logistics / Fleet / Ops' },
+        { id: 'network', label: 'Network Engineer (IT)' },
+        { id: 'hr', label: 'HR & Admin' },
+        { id: 'ai', label: 'AI Manager' },
+      ];
+
+      let activePanel = '';
+      if (state.activeQuizTab === 'logistics') {
+        activePanel = `
+          <section class="p-5 rounded-2xl border border-[#F2D800] bg-[#F2D800]/10">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md bg-[#111111] text-[#F2D800] text-[11px] font-bold uppercase tracking-wide">Role-Specific • Trucking &amp; Operations</span>
+              <span class="text-xs text-slate-600">CDL-A, Dispatch, Warehouse, Maintenance &amp; Safety</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900 mb-4">Logistics, Fleet &amp; Operations Screening</h2>
+            <div class="space-y-4">
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-slate-800 mb-2">A. Which equipment, certifications, or systems do you have hands-on experience with? <span class="text-slate-400 font-normal">(Select all that apply)</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${renderChips('logEndorsements', ['Dry Van FTL', 'Refrigerated (Reefer)', 'LTL / Partial Loads', 'Forklift / Warehouse', 'ELD / DOT Compliance', 'TMS / Dispatch Software'], true)}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-slate-800 mb-2">B. Preferred route or operational focus? <span class="text-rose-500">*</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${renderChips('logEquipment', ['Pacific Northwest (OR / WA)', 'Continental US (OTR)', 'Terminal / Local (Arleta, CA)'], false)}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-slate-800 mb-2">C. Years of asset-based trucking, warehouse, or dispatch experience? <span class="text-rose-500">*</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${renderChips('logExperience', ['1–2 Years', '3–5 Years', '5+ Years'], false)}
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-xs sm:text-sm font-medium text-slate-800">D. Briefly describe your safety record, reliability, or a challenging shipment/operation you handled. <span class="text-rose-500">*</span></label>
+                  <span id="c_log" class="text-xs text-slate-400">${state.logScenario.length} / 600</span>
+                </div>
+                <textarea maxlength="600" rows="2" oninput="updateField('logScenario', this.value); updateCounter('c_log', this.value, 600)" placeholder="e.g., Maintained a clean MVR over 4+ years hauling reefer freight between CA, OR, and WA..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#111111]">${escapeHtml(state.logScenario)}</textarea>
+              </div>
+            </div>
+          </section>
+        `;
+      } else if (state.activeQuizTab === 'network') {
+        activePanel = `
+          <section class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[11px] font-bold uppercase tracking-wide">Role-Specific • Network Engineer</span>
+              <span class="text-xs text-slate-500">Tailored for Network Infrastructure &amp; Security</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900 mb-4">Network Engineering Technical Screening</h2>
+            <div class="space-y-4">
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-slate-800 mb-2">A. Which routing, switching &amp; firewall platforms have you managed in production? <span class="text-slate-400 font-normal">(Select all that apply)</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${renderChips('netPlatforms', ['Cisco (IOS / Meraki)', 'MikroTik / Ubiquiti', 'FortiGate / Palo Alto', 'Juniper / Arista', 'AWS / Azure VPC', 'pfSense / WireGuard'], true)}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-slate-800 mb-2">B. What best describes your core networking &amp; certification proficiency? <span class="text-rose-500">*</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${renderChips('netLevel', ['Junior (VLANs, DNS, VPNs)', 'Mid-Level (OSPF/BGP, CCNA)', 'Senior (BGP, SD-WAN, CCNP+)'], false)}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-slate-800 mb-2">C. Are you comfortable participating in remote on-call rotations for critical network incidents? <span class="text-rose-500">*</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${renderChips('netOnCall', ['Yes, Rotation Ready', 'Weekdays / Maintenance Only', 'Standard Hours Only'], false)}
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-xs sm:text-sm font-medium text-slate-800">D. Briefly describe a complex network outage or latency issue you diagnosed and resolved remotely. <span class="text-rose-500">*</span></label>
+                  <span id="c_net" class="text-xs text-slate-400">${state.netScenario.length} / 600</span>
+                </div>
+                <textarea maxlength="600" rows="2" oninput="updateField('netScenario', this.value); updateCounter('c_net', this.value, 600)" placeholder="e.g., Diagnosed asymmetric BGP routing / packet loss using MTR, packet captures, and firewall policy adjustments..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#111111]">${escapeHtml(state.netScenario)}</textarea>
+              </div>
+            </div>
+          </section>
+        `;
+      } else if (state.activeQuizTab === 'hr') {
+        activePanel = `
+          <section class="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wide">Role-Specific • HR &amp; Admin</span>
+              <span class="text-xs text-slate-500">Tailored for People Ops, Compliance &amp; Office Admin</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900 mb-4">HR Operations &amp; Administration Screening</h2>
+            <div class="space-y-4">
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-slate-800 mb-2">A. Which HR &amp; administrative domains have you managed directly? <span class="text-slate-400 font-normal">(Select all that apply)</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${renderChips('hrDomains', ['Recruiting & Onboarding', 'Payroll & Benefits', 'HRIS & Attendance', 'Policy & Compliance', 'Vendor & Asset Admin', 'Employee Relations'], true)}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-slate-800 mb-2">B. What best describes your HR &amp; Admin operational level? <span class="text-rose-500">*</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${renderChips('hrLevel', ['Executive (Records & Ops)', 'Officer (Hiring & Payroll)', 'Manager (People Strategy)'], false)}
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-xs sm:text-sm font-medium text-slate-800">C. How do you ensure smooth remote onboarding, documentation accuracy, and employee engagement? <span class="text-rose-500">*</span></label>
+                  <span id="c_hr" class="text-xs text-slate-400">${state.hrScenario.length} / 600</span>
+                </div>
+                <textarea maxlength="600" rows="2" oninput="updateField('hrScenario', this.value); updateCounter('c_hr', this.value, 600)" placeholder="e.g., Built standardized digital onboarding checklists, automated contract tracking, and bi-weekly pulse check-ins..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-emerald-500">${escapeHtml(state.hrScenario)}</textarea>
+              </div>
+            </div>
+          </section>
+        `;
+      } else {
+        activePanel = `
+          <section class="p-5 rounded-2xl border border-purple-200 bg-purple-50/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md bg-purple-100 text-purple-800 text-[11px] font-bold uppercase tracking-wide">Role-Specific • AI Manager</span>
+              <span class="text-xs text-slate-500">Tailored for AI Product, LLM Workflows &amp; Team Leadership</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900 mb-4">AI Strategy, Delivery &amp; Governance Screening</h2>
+            <div class="space-y-4">
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-slate-800 mb-2">A. Which AI domains &amp; architectures have you led or delivered in production? <span class="text-slate-400 font-normal">(Select all that apply)</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${renderChips('aiDomains', ['LLMs & RAG Pipelines', 'Agentic Automation', 'MLOps & Model Evals', 'Vision & Speech AI', 'AI Safety & Governance', 'AI ROI & Roadmapping'], true)}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-slate-800 mb-2">B. What best describes your AI leadership &amp; team management level? <span class="text-rose-500">*</span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${renderChips('aiLevel', ['Mid-Level (Project Lead)', 'Senior (AI Product/Eng Mgr)', 'Lead (Org-Wide AI Strategy)'], false)}
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-xs sm:text-sm font-medium text-slate-800">C. Describe an AI initiative you took from concept to production, including quality metrics and cost/latency trade-offs. <span class="text-rose-500">*</span></label>
+                  <span id="c_ai" class="text-xs text-slate-400">${state.aiScenario.length} / 600</span>
+                </div>
+                <textarea maxlength="600" rows="2" oninput="updateField('aiScenario', this.value); updateCounter('c_ai', this.value, 600)" placeholder="e.g., Led a remote team to deploy a hybrid-search RAG support assistant, cutting response time by 60%..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-purple-500">${escapeHtml(state.aiScenario)}</textarea>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      return `
+        <div class="mb-6 pb-5 border-b border-slate-100">
+          <span class="inline-block px-2.5 py-1 rounded-md bg-[#F2D800]/30 text-[#111111] text-xs font-semibold mb-2.5">Part 5 of 7</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Role-Specific Assessment</h1>
+          <p class="text-sm text-slate-500 mt-1">Select a track below to answer the screening questions matching your target role at AAA Logistic Services.</p>
+        </div>
+
+        <!-- Role Screening Track Tabs -->
+        <div class="flex flex-wrap gap-2 mb-5">
+          ${tabs.map((t) => {
+            const active = state.activeQuizTab === t.id;
+            return `
+              <button
+                type="button"
+                onclick="updateField('activeQuizTab', '${t.id}'); renderStep();"
+                class="px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                  active ? 'bg-[#111111] text-[#F2D800] border-[#111111] shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                }"
+              >${t.label}</button>
+            `;
+          }).join('')}
+        </div>
+
+        ${activePanel}
+      `;
+    }
+
+    // --- Step 6: Referral ---
+    function renderStep6() {
+      return `
+        <div class="mb-6 pb-5 border-b border-slate-100">
+          <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2.5">Part 6 of 7</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Referral &amp; Additional Notes</h1>
+          <p class="text-sm text-slate-500 mt-1">Let us know if someone referred you to AAA or share any final notes for our hiring team.</p>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Referred Person Detailing -->
+          <div>
+            <div class="text-sm font-medium text-slate-800">Provide the Referred Person Detailing <span class="text-slate-400 font-normal">(If applicable)</span></div>
+            <p class="text-xs text-slate-500 mb-3">If someone at AAA or in your professional network referred you, enter their details below.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Full Name</label>
+                <input type="text" value="${escapeHtml(state.refName)}" oninput="updateField('refName', this.value)" placeholder="e.g., Alex Morgan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Designation / Relationship</label>
+                <input type="text" value="${escapeHtml(state.refRole)}" oninput="updateField('refRole', this.value)" placeholder="e.g., Senior Engineer at AAA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Email or Phone</label>
+                <input type="text" value="${escapeHtml(state.refContact)}" oninput="updateField('refContact', this.value)" placeholder="e.g., alex@aaa.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15" />
+              </div>
+            </div>
+          </div>
+
+          <!-- How did you hear -->
+          <div>
+            <label class="block text-sm font-medium text-slate-800 mb-2">How did you hear about this remote opportunity at AAA? <span class="text-slate-400 font-normal">(Optional)</span></label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${['Employee Referral', 'AAA Website', 'Remote Job Board', 'Social / Community'].map((src) => {
+                const active = state.hearAbout === src;
+                return `
+                  <button
+                    type="button"
+                    onclick="setSingleSelect('hearAbout', '${src}')"
+                    class="px-3 py-2.5 rounded-xl border text-sm font-medium transition cursor-pointer ${
+                      active ? 'border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600/20' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                    }"
+                  >${src}</button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Additional notes -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-sm font-medium text-slate-800">Any additional details, certifications, or links you'd like to share? <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <span id="c_notes" class="text-xs text-slate-400">${state.additionalNotes.length} / 400</span>
+            </div>
+            <textarea maxlength="400" rows="3" oninput="updateField('additionalNotes', this.value); updateCounter('c_notes', this.value, 400)" placeholder="e.g., Notice period details, open-source contributions, or relevant certifications..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15">${escapeHtml(state.additionalNotes)}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Step 7: Review ---
+    function renderSummaryBlock(title, stepNum, rows) {
+      return `
+        <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/40">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200/70">
+            <h3 class="text-sm font-bold text-slate-900">${title}</h3>
+            <button type="button" onclick="goToStep(${stepNum})" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">Edit</button>
+          </div>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+            ${rows.map(([k, v]) => `
+              <div>
+                <dt class="text-xs text-slate-500">${k}</dt>
+                <dd class="text-slate-800 font-medium break-words">${v ? escapeHtml(v) : '<span class="text-slate-400 font-normal">Not provided</span>'}</dd>
+              </div>
+            `).join('')}
+          </dl>
+        </div>
+      `;
+    }
+
+    function renderStep7() {
+      return `
+        <div class="mb-6 pb-5 border-b border-slate-100">
+          <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2.5">Part 7 of 7</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Review &amp; Submit</h1>
+          <p class="text-sm text-slate-500 mt-1">Please double-check your application details before submitting to the AAA hiring team.</p>
+        </div>
+
+        <div class="space-y-4">
+          ${renderSummaryBlock('1. Personal & Contact Information', 1, [
+            ['Full Name', state.fullName],
+            ['Email Address', state.email],
+            ['Phone Number', state.phone ? `${state.countryCode} ${state.phone}` : ''],
+            ['Location', state.location],
+            ['Time Zone', state.timeZone],
+            ['Domain / Portfolio', state.domain],
+          ])}
+
+          ${renderSummaryBlock('2. Position & Availability', 2, [
+            ['Position', state.position],
+            ['Employment Type', state.employmentTypes.join(', ')],
+            ['Start Date', state.startDate],
+            ['Expected Monthly Compensation', state.salaryAmount ? `${state.salaryCurrency} ${state.salaryAmount}` : ''],
+            ['Work Authorization', state.workAuth],
+          ])}
+
+          ${renderSummaryBlock('3. Experience & Attachments', 3, [
+            ['Cover Letter', state.coverLetterText ? 'Written note provided' : ''],
+            ['Total Experience', state.totalExperience],
+            ['Remote Experience', state.remoteExperience],
+          ])}
+
+          ${renderSummaryBlock('4. Remote Readiness & Home Office', 4, [
+            ['Core Hours Overlap', state.overlapHours],
+            ['Internet Speed', state.internetSpeed],
+            ['Backup Power / Internet', state.backupPower],
+            ['Collaboration Tools', state.collabTools.join(', ')],
+          ])}
+
+          ${renderSummaryBlock('5. Role-Specific Assessment', 5, [
+            ['Logistics / Fleet', state.logEndorsements.join(', ') || state.logEquipment || state.logExperience],
+            ['Network Engineering', state.netPlatforms.join(', ') || state.netLevel],
+            ['HR & Admin', state.hrDomains.join(', ') || state.hrLevel],
+            ['AI Manager', state.aiDomains.join(', ') || state.aiLevel],
+          ])}
+
+          ${renderSummaryBlock('6. Referral & Additional Notes', 6, [
+            ['Referred By', state.refName],
+            ['Designation / Relationship', state.refRole],
+            ['Referral Contact', state.refContact],
+            ['Heard About AAA', state.hearAbout],
+            ['Additional Notes', state.additionalNotes],
+          ])}
+
+          <label class="flex items-start gap-3 p-4 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-slate-300 transition">
+            <input
+              type="checkbox"
+              ${state.confirmed ? 'checked' : ''}
+              onchange="updateField('confirmed', this.checked)"
+              class="mt-0.5 w-4 h-4 rounded border-slate-300 accent-[#111111] cursor-pointer"
+            />
+            <span class="text-sm text-slate-700">
+              I confirm that the information provided in this application is accurate and complete to the best of my knowledge.
+            </span>
+          </label>
+        </div>
+      `;
+    }
+
+    // --- Render Active Step Only ---
+    function renderStep() {
+      const container = document.getElementById('stepContent');
+      const renderers = {
+        1: renderStep1,
+        2: renderStep2,
+        3: renderStep3,
+        4: renderStep4,
+        5: renderStep5,
+        6: renderStep6,
+        7: renderStep7,
+      };
+      container.classList.remove('step-fade');
+      void container.offsetWidth; // trigger reflow for animation
+      container.innerHTML = (renderers[state.currentStep] || renderStep1)();
+      container.classList.add('step-fade');
+
+      // Update footer navigation buttons
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtnText = document.getElementById('nextBtnText');
+      const nextBtn = document.getElementById('nextBtn');
+
+      if (state.currentStep === 1) {
+        prevBtn.classList.add('hidden');
+      } else {
+        prevBtn.classList.remove('hidden');
+      }
+
+      if (state.currentStep === 7) {
+        nextBtnText.textContent = 'Submit Application';
+        nextBtn.className = 'ml-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer';
+      } else {
+        nextBtnText.textContent = 'Next Step';
+        nextBtn.className = 'ml-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111111] hover:bg-neutral-800 text-[#F2D800] text-sm font-semibold shadow-sm transition cursor-pointer';
+      }
+    }
+
+    function renderAll() {
+      renderStepper();
+      renderStep();
+    }
+
+    // --- Event Listeners ---
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (state.currentStep > 1) {
+        goToStep(state.currentStep - 1);
+      }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (state.currentStep === 3 && !state.coverLetterText.trim()) {
+        showToast('Please write your Cover Letter before proceeding.');
+        return;
+      }
+      if (state.currentStep < 7) {
+        goToStep(state.currentStep + 1);
+      } else {
+        if (!state.confirmed) {
+          showToast('Please check the confirmation box before submitting.');
+          return;
+        }
+        const refCode = `AAA-LOG-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        document.getElementById('refIdText').textContent = refCode;
+        document.getElementById('formCard').classList.add('hidden');
+        document.getElementById('progressSection').classList.add('hidden');
+        document.getElementById('successView').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    function resetAll() {
+      state = defaultState();
+      document.getElementById('successView').classList.add('hidden');
+      document.getElementById('formCard').classList.remove('hidden');
+      document.getElementById('progressSection').classList.remove('hidden');
+      renderAll();
+      showToast('Application form has been reset.', 'success');
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    document.getElementById('startNewBtn').addEventListener('click', resetAll);
+
+    // Initialize on load
+    renderAll();
+  </script>
+</body>
+</html>
